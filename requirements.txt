@@ -1,0 +1,6 @@
+chromadb
+pdfplumber
+anthropic
+pandas
+streamlit
+python-dotenv
