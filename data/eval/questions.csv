@@ -1,0 +1,32 @@
+question,ground_truth_answer,source_doc_id
+"What is FXAIX's expense ratio?","0.015%",fidelity_fxaix
+"What was FXAIX's NAV as of 07/02/2026?","$260.68",fidelity_fxaix
+"What was FXAIX's YTD return as of 06/30/2026?","22.31%",fidelity_fxaix
+"What was FXAIX's 2025 calendar year return?","17.86%",fidelity_fxaix
+"What percentage of FXAIX was in domestic equities as of 05/31/2026?","99.54%",fidelity_fxaix
+"What is IVV's expense ratio?","0.03%",ishares_ivv
+"When was IVV launched?","05/15/2000",ishares_ivv
+"What were IVV's net assets as of 03/31/2026?","$720,543.36 million",ishares_ivv
+"What was IVV's top holding and its weight as of 03/31/2026?","NVIDIA Corp at 7.56%",ishares_ivv
+"What was IVV's 1-year NAV return as of 03/31/2026?","17.78%",ishares_ivv
+"What index does VTI track?","CRSP US Total Market Index",vanguard_vti
+"What is VTI's expense ratio?","0.03%",vanguard_vti
+"How many stocks did VTI hold as of 03/31/2026?","3,507",vanguard_vti
+"What were VTI's ETF total net assets as of 03/31/2026?","$560,750 million",vanguard_vti
+"What was VTI's Technology sector weight as of 03/31/2026?","36.3%",vanguard_vti
+"What is VFIAX's expense ratio?","0.04%",vanguard_vfiax
+"What is VFIAX's inception date?","11/13/2000",vanguard_vfiax
+"What were VFIAX's total net assets as of the March 2026 fact sheet?","$598,068 million",vanguard_vfiax
+"What was VFIAX's one-year return as of 03/31/2026?","17.75%",vanguard_vfiax
+"What is VFIAX's turnover rate?","2.4%",vanguard_vfiax
+"What is SPY's gross expense ratio?","0.0945%",spdr_spy
+"When was SPY launched?","01/22/1993",spdr_spy
+"What is SPY's 30-day SEC yield as of 03/31/2026?","1.10%",spdr_spy
+"What was SPY's Information Technology sector weight as of 03/31/2026?","32.91%",spdr_spy
+"Which fund has the lowest expense ratio?","FXAIX at 0.015%",fidelity_fxaix
+"Which fund has the highest expense ratio?","SPY at 0.0945%",spdr_spy
+"Which fund is the oldest?","SPY, launched 01/22/1993",spdr_spy
+"Which fund holds the most stocks?","VTI with 3,507 stocks",vanguard_vti
+"Who is IVV's portfolio manager?","not found in documents",none
+"What is SPY's minimum investment?","not found in documents",none
+"What are the dates when VTI pays its dividends?","not found in documents",none

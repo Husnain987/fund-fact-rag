@@ -22,8 +22,11 @@ def load_module_from_path(name: str, path: Path):
     return module
 
 
-def judge_with_anthropic(api_client, ground_truth: str, answer: str) -> dict:
-    prompt = f"""You are a strict judge. Decide whether the model answer is CORRECT with respect to the ground-truth reference.
+def judge_with_anthropic(api_client, question: str, ground_truth: str, answer: str) -> dict:
+    prompt = f"""You are a strict judge. Treat the ground truth as authoritative and correct. Do NOT use your own knowledge to verify or dispute the ground truth. Your only job is to decide whether the model answer AGREES with the ground truth for the question asked. Minor wording or formatting differences are fine; the substance must match.
+
+Question:
+{question}
 
 Ground truth:
 {ground_truth}
@@ -40,21 +43,28 @@ Do not output any extra text.
 
     resp = api_client.messages.create(
         model="claude-haiku-4-5",
-        max_tokens=200,
+        max_tokens=400,
         temperature=0,
         messages=[{"role": "user", "content": prompt}],
     )
 
     # Response parsing: expect the assistant to output the JSON as text
     text = resp.content[0].text
-    # Try a safe parse by extracting a JSON-looking substring
+    # Extract the JSON object even if the model wraps it in markdown fences
     import json
+    import re
 
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    cleaned = match.group(0) if match else text.strip()
     try:
-        parsed = json.loads(text.strip())
+        parsed = json.loads(cleaned)
     except Exception:
-        # Fallback: wrap heuristic parsing
-        parsed = {"correct": False, "reason": text.strip()[:200]}
+        # Truncated or malformed JSON: salvage the verdict field if present
+        verdict = re.search(r'"correct"\s*:\s*(true|false)', text, re.IGNORECASE)
+        if verdict:
+            parsed = {"correct": verdict.group(1).lower() == "true", "reason": text.strip()[:200]}
+        else:
+            parsed = {"correct": False, "reason": text.strip()[:200]}
     return parsed
 
 
@@ -91,6 +101,7 @@ def main() -> None:
     rag_correct = 0
     baseline_correct = 0
     recall_hits = 0
+    recall_total = 0
 
     for _, row in df.iterrows():
         question = str(row["question"])
@@ -98,8 +109,10 @@ def main() -> None:
         source_doc = str(row["source_doc_id"]) if not pd.isna(row["source_doc_id"]) else ""
 
         # Retrieve top-4 chunks and compute recall@4
+        # (skip rows with no source doc - "not in corpus" questions have nothing to retrieve)
         retrieved = rag_mod.retrieve_chunks(question, top_k=4)
-        recall = any(str(item.get("doc_id")) == source_doc for item in retrieved)
+        recall_eligible = source_doc.strip().lower() not in ("", "none")
+        recall = recall_eligible and any(str(item.get("doc_id")) == source_doc for item in retrieved)
 
         # Get RAG answer
         rag_answer = rag_mod.ask_rag(question, top_k=4)
@@ -107,9 +120,9 @@ def main() -> None:
         # Get baseline answer
         baseline_answer = baseline_mod.ask_baseline(question)
 
-        # Judge RAG
-        rag_judgment = judge_with_anthropic(anthropic_client, ground_truth, rag_answer)
-        baseline_judgment = judge_with_anthropic(anthropic_client, ground_truth, baseline_answer)
+        # Judge RAG and baseline answers against ground truth
+        rag_judgment = judge_with_anthropic(anthropic_client, question, ground_truth, rag_answer)
+        baseline_judgment = judge_with_anthropic(anthropic_client, question, ground_truth, baseline_answer)
 
         rag_is_correct = bool(rag_judgment.get("correct") is True)
         baseline_is_correct = bool(baseline_judgment.get("correct") is True)
@@ -117,6 +130,7 @@ def main() -> None:
         rag_correct += int(rag_is_correct)
         baseline_correct += int(baseline_is_correct)
         recall_hits += int(recall)
+        recall_total += int(recall_eligible)
 
         results.append(
             {
@@ -140,14 +154,14 @@ def main() -> None:
     n = len(df)
     rag_acc = rag_correct / n if n else 0
     baseline_acc = baseline_correct / n if n else 0
-    recall_at_4 = recall_hits / n if n else 0
+    recall_at_4 = recall_hits / recall_total if recall_total else 0
 
     print(f"Wrote detailed results to {OUTPUT_CSV}")
     print("Summary:")
     print(f"- Questions evaluated: {n}")
     print(f"- RAG accuracy: {rag_acc:.2%} ({rag_correct}/{n})")
     print(f"- Baseline accuracy: {baseline_acc:.2%} ({baseline_correct}/{n})")
-    print(f"- Retrieval recall@4: {recall_at_4:.2%} ({recall_hits}/{n})")
+    print(f"- Retrieval recall@4: {recall_at_4:.2%} ({recall_hits}/{recall_total})")
 
 
 if __name__ == "__main__":

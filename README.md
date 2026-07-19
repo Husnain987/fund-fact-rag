@@ -1,6 +1,6 @@
 # fund-rag
 
-A small Python retrieval-augmented generation (RAG) project for answering questions over mutual fund and ETF fact sheet PDFs.
+A retrieval-augmented generation (RAG) system for answering questions over mutual fund and ETF fact sheet PDFs, benchmarked against a no-retrieval baseline and scored on a hand-labeled ground-truth question set.
 
 ## Project overview
 
@@ -11,6 +11,38 @@ This repository implements a step-by-step RAG pipeline without LangChain or Llam
 - `Streamlit` for a lightweight interactive UI
 
 The system is benchmarked against a no-retrieval baseline using a hand-labeled question set.
+
+## Results
+
+Evaluated on a hand-labeled set of 31 questions across five fund fact sheets
+(28 answerable from the corpus, 3 designed to have no answer in the documents).
+Answers scored by an LLM judge (Claude Haiku) against human-verified ground truth.
+
+| Metric | Value |
+|---|---|
+| RAG accuracy | 77.4% (24/31) |
+| No-retrieval baseline accuracy | 16.1% (5/31) |
+| Retrieval recall@4 | 85.7% (24/28) |
+
+The no-retrieval baseline fails on nearly all document-specific questions (2026 NAVs,
+returns, sector weights) because the data postdates the model's training. Retrieval
+closes that gap.
+
+**Failure analysis (7 RAG misses):**
+- 5 misses trace to a ticker/name vocabulary mismatch: eval questions use the ticker
+  "VFIAX" while that document mostly says "Vanguard 500 Index Fund," hurting retrieval
+  for that fund. Planned fix: metadata-enriched chunks that embed the ticker into
+  every chunk before indexing.
+- 1 miss is a cross-document aggregation question ("which fund holds the most stocks?")
+  that exceeds what top-4 retrieval covers across five documents.
+- 1 is a documented LLM-judge false negative: the RAG answer matches ground truth
+  exactly, but the judge scores it incorrect while restating the agreement. Kept in
+  the reported number for honesty; per-question judgments are in outputs/evaluation.csv.
+
+**Eval notes:** LLM-judged scores showed ±1 question run-to-run variance. Building the
+judge surfaced several classic failure modes — markdown-fenced JSON breaking parsing,
+missing question context, the judge "fact-checking" the reference with its own
+knowledge, and malformed JSON output — each handled in src/05_evaluate.py.
 
 ## Architecture
 
@@ -37,7 +69,7 @@ The system is benchmarked against a no-retrieval baseline using a hand-labeled q
    - Loads `data/eval/questions.csv`
    - Runs both the RAG and baseline pipelines on each question
    - Uses Claude to judge answer correctness against human-labeled ground truth
-   - Computes retrieval recall@4
+   - Computes retrieval recall@4 over the answerable questions
    - Writes detailed results to `outputs/evaluation.csv`
 
 6. `app.py`
@@ -123,15 +155,8 @@ streamlit run app.py
 
 - The `.env` file is gitignored, as are the PDF source files and generated Chroma data.
 - The local Chroma embedding model avoids extra external embedding API keys.
+- Chroma is used without LangChain so the retrieval logic is explicit and easy to inspect.
 - The RAG prompt is intentionally strict: it must answer only from provided context or return `not found in documents`.
-
-## Placeholder results
-
-| Metric | Value |
-|---|---|
-| RAG accuracy | TBD |
-| Baseline accuracy | TBD |
-| Retrieval recall@4 | TBD |
 
 ## Expected files
 
@@ -139,10 +164,3 @@ streamlit run app.py
 - `data/chroma/`
 - `data/eval/questions.csv`
 - `outputs/evaluation.csv`
-
-## Interview talking points
-
-- Explicit chunking gives clear control over context size and overlap.
-- Chroma is used without LangChain to show the retrieval logic directly.
-- The baseline confirms whether retrieval actually improves Claude’s answers.
-- The Streamlit app makes the project interactive and easy to demo.
