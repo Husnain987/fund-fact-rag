@@ -1,162 +1,183 @@
-# fund-rag
+# fund-fact-rag
 
-A retrieval-augmented generation (RAG) system for answering questions over mutual fund and ETF fact sheet PDFs, benchmarked against a no-retrieval baseline and scored on a hand-labeled ground-truth question set.
+Retrieval-augmented QA over mutual fund and ETF fact sheet PDFs, benchmarked against a no-retrieval baseline and scored on a hand-labeled question set.
 
 ## Project overview
 
-This repository implements a step-by-step RAG pipeline without LangChain or LlamaIndex. It uses:
-- `pdfplumber` for PDF extraction
-- local Chroma embeddings for similarity search
-- `anthropic` for Claude Haiku 4.5 as the answer generation model
-- `Streamlit` for a lightweight interactive UI
+A step-by-step RAG pipeline built without LangChain or LlamaIndex, so every component is explicit and independently debuggable:
 
-The system is benchmarked against a no-retrieval baseline using a hand-labeled question set.
+- `pdfplumber` for PDF text extraction
+- Chroma for vector storage and similarity search, using its default local embedding function (all-MiniLM-L6-v2, 384 dimensions, run through ONNX)
+- `anthropic` for Claude Haiku 4.5 as the generation model
+- `Streamlit` for an interactive UI
+
+The model never sees the full documents. It only sees the chunks retrieval selected.
 
 ## Results
 
-Evaluated on a hand-labeled set of 31 questions across five fund fact sheets
-(28 answerable from the corpus, 3 designed to have no answer in the documents).
+Evaluated on 31 hand-labeled questions across five fund fact sheets from five different
+issuers (28 answerable from the corpus, 3 written to have no answer in the documents).
 Answers scored by an LLM judge (Claude Haiku) against human-verified ground truth.
 
 | Metric | Value |
 |---|---|
-| RAG accuracy | 77.4% (24/31) |
 | No-retrieval baseline accuracy | 16.1% (5/31) |
+| RAG accuracy | 77.4% (24/31) |
 | Retrieval recall@4 | 85.7% (24/28) |
 
 The no-retrieval baseline fails on nearly all document-specific questions (2026 NAVs,
 returns, sector weights) because the data postdates the model's training. Retrieval
 closes that gap.
 
-**Failure analysis (7 RAG misses):**
-- 5 misses trace to a ticker/name vocabulary mismatch: eval questions use the ticker
-  "VFIAX" while that document mostly says "Vanguard 500 Index Fund," hurting retrieval
-  for that fund. Planned fix: metadata-enriched chunks that embed the ticker into
-  every chunk before indexing.
-- 1 miss is a cross-document aggregation question ("which fund holds the most stocks?")
-  that exceeds what top-4 retrieval covers across five documents.
-- 1 is a documented LLM-judge false negative: the RAG answer matches ground truth
-  exactly, but the judge scores it incorrect while restating the agreement. Kept in
-  the reported number for honesty; per-question judgments are in outputs/evaluation.csv.
+## Known limitation: chunks exceed the embedding model's input limit
 
-**Eval notes:** LLM-judged scores showed ±1 question run-to-run variance. Building the
-judge surfaced several classic failure modes — markdown-fenced JSON breaking parsing,
-missing question context, the judge "fact-checking" the reference with its own
-knowledge, and malformed JSON output — each handled in src/05_evaluate.py.
+Found while auditing the repo after the evaluation above. Documenting it here rather
+than quietly fixing it, because it changes how the recall number should be read.
+
+`01_chunk.py` splits on whitespace, so `CHUNK_SIZE = 500` means 500 whitespace-delimited
+words, not 500 model tokens. Chroma's default embedding function truncates input at 256
+WordPiece tokens (`tokenizer.enable_truncation(max_length=256)` in
+`chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py`). It does this silently, with
+no warning and no exception.
+
+Measured against the actual tokenizer on the real corpus:
+
+| Measurement | Value |
+|---|---|
+| Chunks in index | 18 |
+| Words per chunk (min / median / max) | 82 / 500 / 500 |
+| True model tokens per chunk (min / median / max) | 133 / 679 / 1115 |
+| Tokens per word (median) | 1.36 |
+| Chunks exceeding the 256-token limit | 17 of 18 (94%) |
+| Words actually embedded per chunk (min / median / max) | 82 / 172 / 210 |
+| Share of document text represented in any vector | 42% |
+
+Consequence: text past roughly the first 172 words of a chunk is stored in Chroma and
+passed to the generation model once that chunk is retrieved, but contributes nothing to
+the vector that decides whether the chunk gets retrieved at all. The chunk stride is 450
+words (500 minus 50 overlap), so about 278 words of every 450 fall outside any embedded
+prefix. The 50-word overlap was too small to cover that gap and was not doing the job it
+was added for.
+
+This means **86% recall@4 was achieved while searching less than half the corpus.**
+
+Planned fix, not yet implemented:
+
+1. Count chunk length with the model's own tokenizer instead of whitespace, and size
+   chunks to the real 256-token limit.
+2. Accept the tradeoff that comes with it. Smaller chunks means more of them, so top-4
+   covers less source text than it does now and `k` likely has to increase.
+3. Re-run the same 31 questions and report recall@4 and accuracy before and after.
+
+No improvement is claimed until step 3 is done.
+
+## Failure analysis (7 RAG misses)
+
+**5 of 7: ticker and fund-name vocabulary mismatch.** Eval questions ask about "VFIAX"
+while the source document refers to the "Vanguard 500 Index Fund." The string "VFIAX"
+appears in exactly 1 of the 18 indexed chunks. Dense embeddings are weak on rare lexical
+keys like tickers, so a question anchored on the ticker has almost nothing to match
+against. Verified separately that this is **not** a truncation artifact: in the one chunk
+that contains it, VFIAX sits at word 37, well inside that chunk's 161-word embedded
+prefix. The two problems are independent. Planned fix: stamp the ticker and full fund
+name into every chunk body before indexing, and evaluate adding sparse keyword retrieval
+alongside the dense search.
+
+**1 of 7: cross-document aggregation.** "Which fund holds the most stocks?" requires
+evidence from all five documents, and top-4-overall can reach at most four. This is a
+structural ceiling of fixed global top-k, not a ranking error. Planned fix: retrieve
+top-k per document for comparison-style questions.
+
+**1 of 7: LLM-judge false negative.** The RAG answer matches ground truth, but the judge
+scored it incorrect while restating in its own explanation that the two agree. Kept in
+the reported number. Editing your own eval results by hand means you no longer have an
+eval. Per-question judgments are in `outputs/evaluation.csv`.
+
+**Eval notes:** LLM-judged scores showed plus or minus one question of run-to-run
+variance. Building the judge surfaced several classic failure modes: markdown-fenced JSON
+breaking the parser, missing question context, the judge fact-checking the reference
+against its own knowledge, and malformed JSON output. Each is handled in
+`src/05_evaluate.py`.
 
 ## Architecture
 
 1. `src/01_chunk.py`
    - Extracts text from each PDF in `data/pdfs/`
-   - Splits text into ~500-token chunks with ~50-token overlap
-   - Writes chunk metadata and text to `data/chunks.jsonl`
+   - Splits into fixed 500-word chunks with 50-word overlap. Fixed rather than
+     heading-aware on purpose: five issuers means five different layouts, and a
+     heading parser tuned to one of them would break on the others.
+   - Attaches `doc_id`, `page_number`, and `chunk_index` metadata
+   - Writes to `data/chunks.jsonl`
 
 2. `src/02_embed_index.py`
    - Loads `data/chunks.jsonl`
-   - Embeds chunk text with Chroma's local embedding model
+   - Embeds chunk text with Chroma's default embedding function (all-MiniLM-L6-v2)
    - Stores vectors in a persistent Chroma collection under `data/chroma/`
+   - Distance metric is Chroma's default, squared L2. Embeddings from this model are
+     unit length, so squared L2 equals 2 minus twice the cosine similarity. That is
+     monotonic in cosine, so the top-4 ordering is identical either way.
 
 3. `src/03_rag_query.py`
-   - Embeds a question and retrieves the top 4 relevant chunks from Chroma
-   - Builds a context-only prompt for Claude
-   - Returns a RAG answer with citations to the source `doc_id`
+   - Embeds the question with the same model, retrieves top 4 chunks from Chroma
+   - Builds a context-only prompt containing just those 4 chunks and the question
+   - Returns an answer with citations to the source `doc_id`
 
 4. `src/04_baseline_query.py`
-   - Sends the same question to Claude without any retrieved context
-   - Provides a no-retrieval baseline answer for comparison
+   - Sends the same question to Claude with no retrieved context
+   - Provides the no-retrieval baseline for comparison
 
 5. `src/05_evaluate.py`
    - Loads `data/eval/questions.csv`
-   - Runs both the RAG and baseline pipelines on each question
-   - Uses Claude to judge answer correctness against human-labeled ground truth
-   - Computes retrieval recall@4 over the answerable questions
-   - Writes detailed results to `outputs/evaluation.csv`
+   - Runs both pipelines on every question
+   - Uses Claude to judge correctness against human-labeled ground truth
+   - Computes recall@4 over the answerable questions
+   - Writes per-question results to `outputs/evaluation.csv`
 
 6. `app.py`
-   - Streamlit UI for entering questions
-   - Displays the RAG answer, retrieved chunks, and optional baseline comparison
+   - Streamlit UI showing the answer, the retrieved chunks, and an optional
+     baseline comparison
+
+## Retrieval design
+
+Single-stage dense vector similarity, top 4. No reranker, no hybrid retrieval, no query
+rewriting.
+
+`k = 4` because it was measured: recall@4 is 86%. Single-stage because it keeps failures
+attributable. Add a reranker and a miss has three possible causes instead of one. A
+reranker would not have helped these failures anyway, since the misses were chunks that
+never entered the candidate set, not chunks that entered and were ordered badly.
 
 ## Setup
 
-1. Create a Python virtual environment and install dependencies:
-
 ```bash
 python -m venv .venv
-. .venv/bin/activate
+. .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+cp .env.example .env          # then add ANTHROPIC_API_KEY
 ```
 
-2. Create a local environment file:
-
-```bash
-cp .env.example .env
-```
-
-3. Add your Anthropic API key to `.env`:
-
-```text
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-```
-
-4. Ensure your PDF fact sheets are placed in `data/pdfs/`.
+Place PDF fact sheets in `data/pdfs/`.
 
 ## Running the pipeline
 
-### Phase 1: Chunk extraction
-
 ```bash
-. .venv/bin/activate
-.venv/bin/python src/01_chunk.py
-```
-
-### Phase 2: Embedding and indexing
-
-```bash
-. .venv/bin/activate
-.venv/bin/python src/02_embed_index.py
-```
-
-### Phase 3: RAG query
-
-```bash
-. .venv/bin/activate
-.venv/bin/python src/03_rag_query.py "What is the expense ratio of the fund?"
-```
-
-### Phase 4: Baseline query
-
-```bash
-. .venv/bin/activate
-.venv/bin/python src/04_baseline_query.py "What is the expense ratio of the fund?"
-```
-
-### Phase 5: Evaluation
-
-Create `data/eval/questions.csv` with these columns:
-- `question`
-- `ground_truth_answer`
-- `source_doc_id`
-
-Then run:
-
-```bash
-. .venv/bin/activate
-.venv/bin/python src/05_evaluate.py
-```
-
-### Phase 6: Streamlit app
-
-```bash
-. .venv/bin/activate
+python src/01_chunk.py
+python src/02_embed_index.py
+python src/03_rag_query.py "What is the expense ratio of the fund?"
+python src/04_baseline_query.py "What is the expense ratio of the fund?"
+python src/05_evaluate.py
 streamlit run app.py
 ```
 
+`data/eval/questions.csv` needs the columns `question`, `ground_truth_answer`,
+and `source_doc_id`.
+
 ## Notes
 
-- The `.env` file is gitignored, as are the PDF source files and generated Chroma data.
-- The local Chroma embedding model avoids extra external embedding API keys.
-- Chroma is used without LangChain so the retrieval logic is explicit and easy to inspect.
-- The RAG prompt is intentionally strict: it must answer only from provided context or return `not found in documents`.
+- `.env`, the source PDFs, the generated Chroma store, and `data/chunks.jsonl` are all gitignored.
+- Chroma's local embedding function avoids needing a second API key for embeddings.
+- Chroma is used without LangChain so the retrieval logic stays inspectable.
+- The RAG prompt is deliberately strict: answer only from the provided context, or return `not found in documents`.
 
 ## Expected files
 
