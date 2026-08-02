@@ -5,3 +5,7 @@ __pycache__/
 data/pdfs/
 data/chroma/
 data/chunks.jsonl
+experiments/*/chroma/
+experiments/*/chunks.jsonl
+baseline_500word/chroma/
+baseline_500word/chunks.jsonl

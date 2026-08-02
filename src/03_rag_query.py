@@ -9,7 +9,7 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-CHROMA_DIR = ROOT / "data" / "chroma"
+CHROMA_DIR = Path(os.environ.get("RAG_CHROMA_DIR", str(ROOT / "data" / "chroma")))
 COLLECTION_NAME = "fund_chunks"
 MODEL_NAME = "claude-haiku-4-5"
 
@@ -22,6 +22,16 @@ def get_client() -> chromadb.PersistentClient:
 
 def get_collection(client: chromadb.PersistentClient):
     return client.get_collection(name=COLLECTION_NAME)
+
+
+def strip_identity_prefix(text: str, ticker: str | None, fund_name: str | None) -> str:
+    """Remove the 'TICKER | Fund Name' identity line 01_chunk.py prepends for embedding.
+    It must influence retrieval but never reach the generation prompt, so the two effects
+    (findability vs. giving the model an explicit ticker mapping) stay attributable to retrieval."""
+    if not ticker or not fund_name:
+        return text
+    prefix = f"{ticker} | {fund_name}\n"
+    return text[len(prefix):] if text.startswith(prefix) else text
 
 
 def build_prompt(question: str, retrieved_chunks: list[dict]) -> str:
@@ -60,7 +70,7 @@ def retrieve_chunks(question: str, top_k: int = 4) -> list[dict]:
     ):
         retrieved.append(
             {
-                "text": doc,
+                "text": strip_identity_prefix(doc, metadata.get("ticker"), metadata.get("fund_name")),
                 "doc_id": metadata["doc_id"],
                 "page_number": metadata["page_number"],
                 "chunk_index": metadata["chunk_index"],

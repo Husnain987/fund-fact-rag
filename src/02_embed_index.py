@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -7,8 +8,8 @@ import chromadb
 from chromadb.utils import embedding_functions
 
 ROOT = Path(__file__).resolve().parents[1]
-CHUNKS_PATH = ROOT / "data" / "chunks.jsonl"
-CHROMA_DIR = ROOT / "data" / "chroma"
+DEFAULT_CHUNKS_PATH = ROOT / "data" / "chunks.jsonl"
+DEFAULT_CHROMA_DIR = ROOT / "data" / "chroma"
 COLLECTION_NAME = "fund_chunks"
 
 
@@ -27,12 +28,17 @@ def load_chunks(path: Path) -> list[dict]:
 
 
 def main() -> None:
-    chunks = load_chunks(CHUNKS_PATH)
+    parser = argparse.ArgumentParser(description="Embed and index chunks into Chroma")
+    parser.add_argument("--chunks", type=Path, default=DEFAULT_CHUNKS_PATH)
+    parser.add_argument("--chroma-dir", type=Path, default=DEFAULT_CHROMA_DIR)
+    args = parser.parse_args()
+
+    chunks = load_chunks(args.chunks)
     if not chunks:
         raise ValueError("No chunks found to index")
 
-    CHROMA_DIR.mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+    args.chroma_dir.mkdir(parents=True, exist_ok=True)
+    client = chromadb.PersistentClient(path=str(args.chroma_dir))
 
     if COLLECTION_NAME in {collection.name for collection in client.list_collections()}:
         client.delete_collection(COLLECTION_NAME)
@@ -41,14 +47,18 @@ def main() -> None:
     collection = client.create_collection(name=COLLECTION_NAME, embedding_function=embedding_function)
 
     documents = [chunk["text"] for chunk in chunks]
-    metadatas = [
-        {
+    metadatas = []
+    for chunk in chunks:
+        metadata = {
             "doc_id": chunk["doc_id"],
             "page_number": chunk["page_number"],
             "chunk_index": chunk["chunk_index"],
         }
-        for chunk in chunks
-    ]
+        if "ticker" in chunk:
+            metadata["ticker"] = chunk["ticker"]
+        if "fund_name" in chunk:
+            metadata["fund_name"] = chunk["fund_name"]
+        metadatas.append(metadata)
     ids = [f"{chunk['doc_id']}::{chunk['chunk_index']}" for chunk in chunks]
 
     collection.add(documents=documents, metadatas=metadatas, ids=ids)

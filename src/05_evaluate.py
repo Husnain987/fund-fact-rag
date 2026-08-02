@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import sys
 from pathlib import Path
@@ -9,7 +10,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL_CSV = ROOT / "data" / "eval" / "questions.csv"
-OUTPUT_CSV = ROOT / "outputs" / "evaluation.csv"
+DEFAULT_OUTPUT_CSV = ROOT / "outputs" / "evaluation.csv"
+DEFAULT_K = 4
 
 load_dotenv(ROOT / ".env")
 
@@ -69,6 +71,13 @@ Do not output any extra text.
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Evaluate the RAG pipeline against ground-truth questions")
+    parser.add_argument("--k", type=int, default=DEFAULT_K, help=f"Number of chunks to retrieve (default: {DEFAULT_K})")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_CSV, help="Path to write detailed results CSV")
+    args = parser.parse_args()
+    k = args.k
+    output_csv = args.output
+
     if not EVAL_CSV.exists():
         print(f"Evaluation file not found: {EVAL_CSV}")
         print("Create data/eval/questions.csv with columns: question,ground_truth_answer,source_doc_id")
@@ -108,14 +117,14 @@ def main() -> None:
         ground_truth = str(row["ground_truth_answer"])
         source_doc = str(row["source_doc_id"]) if not pd.isna(row["source_doc_id"]) else ""
 
-        # Retrieve top-4 chunks and compute recall@4
+        # Retrieve top-k chunks and compute recall@k
         # (skip rows with no source doc - "not in corpus" questions have nothing to retrieve)
-        retrieved = rag_mod.retrieve_chunks(question, top_k=4)
+        retrieved = rag_mod.retrieve_chunks(question, top_k=k)
         recall_eligible = source_doc.strip().lower() not in ("", "none")
         recall = recall_eligible and any(str(item.get("doc_id")) == source_doc for item in retrieved)
 
         # Get RAG answer
-        rag_answer = rag_mod.ask_rag(question, top_k=4)
+        rag_answer = rag_mod.ask_rag(question, top_k=k)
 
         # Get baseline answer
         baseline_answer = baseline_mod.ask_baseline(question)
@@ -143,25 +152,26 @@ def main() -> None:
                 "rag_reason": rag_judgment.get("reason", ""),
                 "baseline_correct": baseline_is_correct,
                 "baseline_reason": baseline_judgment.get("reason", ""),
-                "recall_at_4": recall,
+                f"recall_at_{k}": recall,
             }
         )
 
     out_df = pd.DataFrame(results)
-    OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
-    out_df.to_csv(OUTPUT_CSV, index=False)
+    output_csv.parent.mkdir(parents=True, exist_ok=True)
+    out_df.to_csv(output_csv, index=False)
 
     n = len(df)
     rag_acc = rag_correct / n if n else 0
     baseline_acc = baseline_correct / n if n else 0
-    recall_at_4 = recall_hits / recall_total if recall_total else 0
+    recall_at_k = recall_hits / recall_total if recall_total else 0
 
-    print(f"Wrote detailed results to {OUTPUT_CSV}")
+    print(f"Wrote detailed results to {output_csv}")
     print("Summary:")
+    print(f"- k (chunks retrieved): {k}")
     print(f"- Questions evaluated: {n}")
     print(f"- RAG accuracy: {rag_acc:.2%} ({rag_correct}/{n})")
     print(f"- Baseline accuracy: {baseline_acc:.2%} ({baseline_correct}/{n})")
-    print(f"- Retrieval recall@4: {recall_at_4:.2%} ({recall_hits}/{recall_total})")
+    print(f"- Retrieval recall@{k}: {recall_at_k:.2%} ({recall_hits}/{recall_total})")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,184 @@
+question,ground_truth_answer,source_doc_id,rag_answer,baseline_answer,rag_correct,rag_reason,baseline_correct,baseline_reason,recall_at_4
+What is FXAIX's expense ratio?,0.015%,fidelity_fxaix,"not found in documents
+
+The provided context for FXAIX (doc_id=fidelity_fxaix) does not include the expense ratio information. While the context shows performance data, asset allocation, and other fund details, the specific expense ratio figure is not stated in the available documents.",FXAIX (Fidelity U.S. Stock Index Fund) has an expense ratio of 0.03%.,False,"The ground truth states the expense ratio is 0.015%, but the model answer claims this information was not found in the documents.",False,"The model answer states the expense ratio is 0.03%, but the ground truth specifies it is 0.015%.",True
+What was FXAIX's NAV as of 07/02/2026?,$260.68,fidelity_fxaix,"not found in documents
+
+The provided context only contains FXAIX NAV information as of 06/30/2026, not 07/02/2026.","not found in documents
+
+I don't have access to real-time or future financial data, including NAV (Net Asset Value) information for FXAIX (Fidelity 500 Index Fund) as of July 2, 2026. My knowledge was last updated in April 2024, and I cannot provide information about dates beyond that or access current market data.",False,"The ground truth states the NAV was $260.68, but the model answer claims the information was not found in documents, which directly contradicts the ground truth.",False,"The ground truth provides a specific NAV value of $260.68, while the model answer states the information was not found in documents, which contradicts the ground truth.",True
+What was FXAIX's YTD return as of 06/30/2026?,22.31%,fidelity_fxaix,"Based on the provided context, FXAIX's YTD return as of 06/30/2026 was **10.20%**.
+
+(Source: doc_id=fidelity_fxaix, Calendar Year Returns table)","not found in documents
+
+I don't have access to real-time or future financial data. My knowledge was last updated in April 2024, so I cannot provide FXAIX's YTD return as of June 30, 2026. To find this information, you would need to check current financial websites like Fidelity's official site, Yahoo Finance, or other financial data providers.",False,The model answer states 10.20% while the ground truth specifies 22.31% for FXAIX's YTD return as of 06/30/2026.,False,"The model answered 'not found in documents' when the ground truth provides a specific value of 22.31%, indicating the model failed to locate or report available information.",True
+What was FXAIX's 2025 calendar year return?,17.86%,fidelity_fxaix,"According to the provided context, FXAIX's 2025 calendar year return was **17.86%** (doc_id=fidelity_fxaix).","not found in documents
+
+I don't have access to real-time financial data or 2025 market returns. My knowledge was last updated in April 2024, so I cannot provide FXAIX's (Fidelity U.S. Stock Index Fund) 2025 calendar year return. You would need to check current financial sources like Fidelity's website or financial data providers for this information.",True,"The model answer states FXAIX's 2025 calendar year return as 17.86%, which matches the ground truth exactly.",False,"The model answered 'not found in documents' when the ground truth provides a specific value of 17.86%, indicating the model failed to locate or report available information.",True
+What percentage of FXAIX was in domestic equities as of 05/31/2026?,99.54%,fidelity_fxaix,"According to the provided context, as of 05/31/2026, **99.54%** of FXAIX was in domestic equities.
+
+**Source:** doc_id=fidelity_fxaix (Asset Allocation table)","not found in documents
+
+I don't have access to real-time or future financial data, and my knowledge was last updated in April 2024. I cannot provide information about FXAIX's holdings as of May 31, 2026, which is beyond my knowledge cutoff date. To find this information, you would need to check Fidelity's official website or current fund documentation.",True,"The model answer states 99.54% for domestic equities as of 05/31/2026, which exactly matches the ground truth value.",False,"The model answered 'not found in documents' when the ground truth provides a specific value of 99.54%, indicating the model failed to locate or retrieve available information.",True
+What is IVV's expense ratio?,0.03%,ishares_ivv,"According to the provided context, IVV's expense ratio is **0.03%**.
+
+(Source: doc_id=ishares_ivv, page 1)","IVV (iShares Core S&P 500 ETF) has an expense ratio of **0.03%** (3 basis points).
+
+This is one of the lowest expense ratios available for S&P 500 index funds and ETFs.",True,"The model answer states IVV's expense ratio is 0.03%, which matches the ground truth exactly.",True,"The model answer states IVV's expense ratio is 0.03%, which matches the ground truth exactly.",True
+When was IVV launched?,05/15/2000,ishares_ivv,"According to the provided context, IVV (iShares Core S&P 500 ETF) was launched on **05/15/2000**.
+
+*Source: doc_id=ishares_ivv*","IVV (iShares Core S&P 500 ETF) was launched on **May 3, 2000** by iShares/BlackRock.",True,"The model answer states IVV was launched on 05/15/2000, which matches the ground truth date exactly.",False,"The model answer states IVV was launched on May 3, 2000, but the ground truth specifies the launch date as 05/15/2000 (May 15, 2000).",True
+What were IVV's net assets as of 03/31/2026?,"$720,543.36 million",ishares_ivv,"According to the context provided, IVV's net assets as of 03/31/2026 were **$720,543.36 million**.
+
+**Source:** doc_id=ishares_ivv page=1","not found in documents
+
+I don't have access to information about events or financial data from March 31, 2026, as that date is beyond my knowledge cutoff (April 2024). Additionally, I cannot access real-time financial databases or specific fund documents needed to provide IVV's (iShares Core S&P 500 ETF) net assets for that future date.",True,"The model answer states IVV's net assets as of 03/31/2026 were $720,543.36 million, which exactly matches the ground truth value.",False,"The ground truth provides a specific value ($720,543.36 million) while the model answer states the information was not found in documents, which directly contradicts the ground truth.",True
+What was IVV's top holding and its weight as of 03/31/2026?,NVIDIA Corp at 7.56%,ishares_ivv,"Based on the provided context, IVV's top holding as of 03/31/2026 was **NVIDIA CORP with a weight of 7.58%**.
+
+**Doc_id used:** spdr_spy (Note: While this document is labeled as SPY data, it contains the Top 10 holdings table that shows the S&P 500 Index holdings as of 03/31/2026, which IVV tracks.)","not found in documents
+
+I don't have access to information about IVV's holdings as of March 31, 2026, as that date is in the future relative to my training data (which has a cutoff in April 2024). Additionally, even for dates within my training period, I wouldn't have real-time or specific future portfolio composition data for ETFs like IVV (iShares Core S&P 500 ETF).",False,"The model answer states NVIDIA's weight as 7.58%, but the ground truth specifies it as 7.56%.",False,"The model answered 'not found in documents' when the ground truth clearly states NVIDIA Corp at 7.56%, indicating the information was available but the model failed to retrieve it.",True
+What was IVV's 1-year NAV return as of 03/31/2026?,17.78%,ishares_ivv,"not found in documents
+
+The context provided includes a fact sheet for IVV (doc_id=ishares_ivv) as of March 31, 2026, but it does not contain the specific 1-year NAV return performance data. The document excerpt shown only includes fund description, ratings, and key facts, but not the performance table with return figures.","not found in documents
+
+I don't have access to real-time or future financial data. My knowledge was last updated in April 2024, so I cannot provide information about IVV's (iShares Core S&P 500 ETF) NAV return as of March 31, 2026, which is beyond my training data cutoff.",False,"The ground truth specifies the 1-year NAV return as 17.78%, but the model answer states the information was not found in the documents, which contradicts the ground truth.",False,"The model answered 'not found in documents' when the ground truth provides a specific value of 17.78%, indicating the model failed to locate or report available information.",True
+What index does VTI track?,CRSP US Total Market Index,vanguard_vti,"Based on the provided context, VTI tracks the **CRSP US Total Market Index** (doc_id=vanguard_vti page=1).
+
+The context notes that ""The CRSP US Total Market Index represents approximately 100% of investable companies in the U.S. equity market.""","VTI (Vanguard Total Stock Market ETF) tracks the **CRSP US Total Market Index**.
+
+This index represents the entire U.S. stock market, including large-cap, mid-cap, and small-cap stocks.",True,"The model answer correctly identifies that VTI tracks the CRSP US Total Market Index, which matches the ground truth exactly.",True,"The model answer correctly identifies that VTI tracks the CRSP US Total Market Index, which matches the ground truth.",True
+What is VTI's expense ratio?,0.03%,vanguard_vti,"According to the provided context, VTI's expense ratio is **0.03%** (doc_id=vanguard_vti).","VTI (Vanguard Total Stock Market ETF) has an expense ratio of **0.03%**.
+
+This is one of the lowest expense ratios available for a total U.S. stock market index fund, making it a popular choice for cost-conscious investors.",True,"The model answer states VTI's expense ratio is 0.03%, which matches the ground truth exactly.",True,"The model answer states VTI's expense ratio is 0.03%, which matches the ground truth exactly.",True
+How many stocks did VTI hold as of 03/31/2026?,"3,507",vanguard_vti,"not found in documents
+
+The provided context from the VTI document (doc_id=vanguard_vti) does not specify the exact number of stocks held by VTI as of 03/31/2026. While it mentions that the CRSP US Total Market Index ""represents approximately 100% of investable companies in the U.S. equity market,"" it does not state a specific stock count.","not found in documents
+
+I don't have access to real-time or future data, and my knowledge was last updated in April 2024. I cannot provide information about VTI's holdings as of March 31, 2026, which is beyond my knowledge cutoff date. To find this information, you would need to check Vanguard's official website or current financial databases.",False,"The ground truth states 3,507 stocks, but the model answer claims the information was not found in documents, which contradicts the ground truth.",False,"The model answered 'not found in documents' when the ground truth provides a specific answer of 3,507 stocks, indicating the model failed to locate or report available information.",True
+What were VTI's ETF total net assets as of 03/31/2026?,"$560,750 million",vanguard_vti,"According to the context provided, VTI's ETF total net assets as of 03/31/2026 were **$560,750 million**.
+
+(Source: doc_id=vanguard_vti page=1)","not found in documents
+
+I don't have access to information about VTI's (Vanguard Total Stock Market ETF) total net assets as of March 31, 2026, as that date is beyond my knowledge cutoff in April 2024.",True,"The model answer states VTI's ETF total net assets as of 03/31/2026 were $560,750 million, which exactly matches the ground truth value.",False,"The ground truth provides a specific value of $560,750 million, but the model answer states the information was not found in documents, which contradicts the ground truth.",True
+What was VTI's Technology sector weight as of 03/31/2026?,36.3%,vanguard_vti,"Based on the provided context, VTI's Technology sector weight as of 03/31/2026 was **36.3%**.
+
+(Source: doc_id=vanguard_vti page=2)","not found in documents
+
+I don't have access to real-time or future data, and my knowledge was last updated in April 2024. I cannot provide VTI's (Vanguard Total Stock Market ETF) Technology sector weight as of March 31, 2026, as that date is in the future relative to my training data.",True,"The model answer states VTI's Technology sector weight as of 03/31/2026 was 36.3%, which exactly matches the ground truth value.",False,"The model answered 'not found in documents' when the ground truth provides a specific value of 36.3%, indicating the model failed to locate or report available information.",True
+What is VFIAX's expense ratio?,0.04%,vanguard_vfiax,"not found in documents
+
+The provided context does not contain information about VFIAX's expense ratio. The context includes expense ratios for other Vanguard funds (VTI at 0.03%) and iShares funds (IVV at 0.03%), but VFIAX is not mentioned in any of the documents.","VFIAX (Vanguard Fidelity Index Fund) has an expense ratio of 0.03% (3 basis points).
+
+This is one of the lowest expense ratios available for total U.S. stock market index funds.",False,"The model answer states the information was not found in documents, but the ground truth provides a specific expense ratio of 0.04% for VFIAX, indicating the information was available and should have been provided.",False,"The model answer states the expense ratio is 0.03%, but the ground truth specifies it is 0.04%.",False
+What is VFIAX's inception date?,11/13/2000,vanguard_vfiax,"not found in documents
+
+The provided context contains information about VTI (Vanguard Total Stock Market ETF) and SPY, but does not include any information about VFIAX or its inception date.","VFIAX (Vanguard Fidelity Index Fund) has an inception date of **May 4, 2007**.",False,"The ground truth provides a specific inception date (11/13/2000) while the model answer states the information was not found in documents, which contradicts the ground truth.",False,"The model answer states VFIAX's inception date as May 4, 2007, but the ground truth specifies it as 11/13/2000.",False
+What were VFIAX's total net assets as of the March 2026 fact sheet?,"$598,068 million",vanguard_vfiax,"not found in documents
+
+The provided context does not contain information about VFIAX's total net assets as of March 2026. The context includes information about VTI (Vanguard Total Stock Market ETF) and IVV (iShares Core S&P 500 ETF), but not VFIAX.","not found in documents
+
+I don't have access to real-time data or future documents (March 2026 fact sheets), and this specific financial information about VFIAX (Vanguard Fidelity Index Fund) is not in my training data in a way I can reliably cite.",False,"The model answer states the information was not found in documents, but the ground truth provides a specific figure of $598,068 million, indicating the information does exist and should have been located.",False,"The model answered 'not found in documents' when the ground truth provides a specific figure of $598,068 million, indicating the model failed to locate or report information that was available.",False
+What was VFIAX's one-year return as of 03/31/2026?,17.75%,vanguard_vfiax,"not found in documents
+
+The provided context does not contain information about VFIAX's one-year return as of 03/31/2026. The context includes data for FXAIX (Fidelity 500 Index Fund), VTI (Vanguard Total Stock Market ETF), and SPY (SPDR S&P 500 ETF Trust), but no information about VFIAX.","not found in documents
+
+I don't have access to real-time or future financial data. My knowledge was last updated in April 2024, so I cannot provide VFIAX's one-year return as of March 31, 2026. To find this information, you would need to check Vanguard's website or a financial data provider.",False,"The ground truth provides a specific value of 17.75%, but the model answer states the information was not found in documents, which contradicts the ground truth.",False,"The model answered 'not found in documents' when the ground truth specifies the one-year return was 17.75%, indicating the model failed to locate or provide the correct information that was available.",False
+What is VFIAX's turnover rate?,2.4%,vanguard_vfiax,"not found in documents
+
+The provided context contains information about VTI (Vanguard Total Stock Market ETF), not VFIAX. While the context mentions turnover rate in a footnote (doc_id=vanguard_vti page=2), it does not provide VFIAX's turnover rate.","VFIAX (Vanguard Fidelity Growth ETF) has a very low turnover rate, typically around 3-5% annually. This low turnover is characteristic of Vanguard's passive index fund approach, which aims to minimize trading activity and associated costs.
+
+However, I should note that turnover rates can change over time, so I'd recommend checking Vanguard's official fact sheet for the most current figure.",False,"The model answer states the information was not found in documents, but the ground truth provides a specific turnover rate of 2.4% for VFIAX, indicating the model failed to locate or retrieve available information.",False,"The model answer states VFIAX's turnover rate is typically 3-5% annually, but the ground truth specifies it is 2.4%.",False
+What is SPY's gross expense ratio?,0.0945%,spdr_spy,"According to the provided context, SPY's gross expense ratio is **0.0945%**.
+
+*Source: doc_id=spdr_spy page=1*","SPY (SPDR S&P 500 ETF Trust) has a gross expense ratio of **0.03%** (3 basis points).
+
+This is one of the lowest expense ratios among S&P 500 index funds and ETFs, making it a cost-effective option for investors seeking broad market exposure.",True,"The model answer states SPY's gross expense ratio is 0.0945%, which exactly matches the ground truth value.",False,"The model answer states SPY's gross expense ratio is 0.03%, but the ground truth specifies it is 0.0945%.",True
+When was SPY launched?,01/22/1993,spdr_spy,"According to the provided context, SPY was launched in **January 1993**. More specifically, the inception date was **01/22/1993**.
+
+The context notes that ""SPY was the very first exchange traded fund listed in the United States.""
+
+**Source:** doc_id=spdr_spy page=1","SPY (the SPDR S&P 500 ETF Trust) was launched on **January 29, 1993**.
+
+It is one of the oldest and most widely traded exchange-traded funds, designed to track the S&P 500 index.",True,"The model answer states SPY was launched on 01/22/1993, which exactly matches the ground truth date.",False,"The model answer states January 29, 1993, but the ground truth specifies 01/22/1993 (January 22, 1993), which is a factual discrepancy of 7 days.",True
+What is SPY's 30-day SEC yield as of 03/31/2026?,1.10%,spdr_spy,"According to the context, SPY's 30-day SEC yield as of 03/31/2026 is **1.10%**.
+
+(Source: doc_id=spdr_spy page=1)","not found in documents
+
+I don't have access to real-time or future financial data, and my knowledge was last updated in April 2024. I cannot provide SPY's 30-day SEC yield as of March 31, 2026, as that date is in the future relative to my training data.
+
+To find this information, you would need to check:
+- SPY's official fact sheet on the Invesco website
+- Financial data providers like Yahoo Finance, Bloomberg, or Morningstar
+- The SEC's EDGAR database",True,"The model answer states SPY's 30-day SEC yield as of 03/31/2026 is 1.10%, which matches the ground truth exactly.",False,"The model answered 'not found in documents' when the ground truth provides a specific value of 1.10%, indicating the model failed to retrieve or report available information.",True
+What was SPY's Information Technology sector weight as of 03/31/2026?,32.91%,spdr_spy,"Based on the provided context, SPY's Information Technology sector weight as of 03/31/2026 was **32.91%**.
+
+**Source:** doc_id=spdr_spy page=2","not found in documents
+
+I don't have access to real-time or future data beyond my training cutoff in April 2024. I cannot provide SPY's (S&P 500 ETF) sector weights as of March 31, 2026, as that date is in the future relative to my knowledge base.",True,"The model answer states SPY's Information Technology sector weight as of 03/31/2026 was 32.91%, which exactly matches the ground truth value.",False,"The model answered 'not found in documents' when the ground truth provides a specific value of 32.91%, indicating the model failed to locate or retrieve available information.",True
+Which fund has the lowest expense ratio?,FXAIX at 0.015%,fidelity_fxaix,"Based on the provided context, **iShares IVV (doc_id=ishares_ivv)** and **Vanguard VTI (doc_id=vanguard_vti)** are tied for the lowest expense ratio at **0.03%**.
+
+SPDR SPY has a higher expense ratio of 0.0945% (doc_id=spdr_spy).","I don't have enough context to answer this question accurately. The ""lowest expense ratio"" depends on which specific funds you're comparing. 
+
+Generally speaking, **index funds and ETFs** tend to have the lowest expense ratios (often 0.03-0.20%), with providers like Vanguard, Fidelity, and iShares offering some of the most competitive rates. However, without knowing which specific fund category or universe you're asking about, I cannot definitively state which single fund has the absolute lowest expense ratio.
+
+If you're looking for a specific fund or fund category, please provide more details.",False,"The model answer states iShares IVV and Vanguard VTI are tied at 0.03%, but the ground truth identifies FXAIX at 0.015% as the lowest expense ratio.",False,The model answer declines to provide a specific answer when the ground truth clearly states FXAIX has the lowest expense ratio at 0.015%.,False
+Which fund has the highest expense ratio?,SPY at 0.0945%,spdr_spy,"Based on the provided context, **SPDR SPY (doc_id=spdr_spy)** has the highest expense ratio at **0.0945%**.
+
+For comparison:
+- iShares IVV (doc_id=ishares_ivv): 0.03%
+- Vanguard VTI (doc_id=vanguard_vti): 0.03%","I don't have enough context to answer this question accurately. The ""highest expense ratio"" depends on which specific funds you're comparing. 
+
+Generally speaking:
+- **Actively managed funds** tend to have higher expense ratios (often 0.5%-2%+)
+- **Passively managed index funds** typically have lower expense ratios (often 0.03%-0.20%)
+- **Specialty funds** (emerging markets, sector-specific, etc.) often have higher ratios than broad market funds
+
+Without knowing which specific funds you're asking about, I cannot identify which one has the highest expense ratio.
+
+If you're asking about a specific set of funds, please provide more details.",True,"The model answer correctly identifies SPY with an expense ratio of 0.0945% as the highest, matching the ground truth.",False,The model answer claims insufficient context and provides general information about expense ratios rather than identifying SPY as having the highest expense ratio at 0.0945% as stated in the ground truth.,True
+Which fund is the oldest?,"SPY, launched 01/22/1993",spdr_spy,"Based on the provided context, **SPY (SPDR S&P 500 ETF Trust)** is the oldest fund.
+
+SPY was launched in January 1993 with an inception date of 01/22/1993, and the document explicitly states it was ""the very first exchange traded fund listed in the United States.""
+
+**Source:** doc_id=spdr_spy page=1","I don't have enough context to answer this question accurately. ""Which fund is the oldest?"" could refer to:
+
+- The oldest mutual fund
+- The oldest pension fund
+- The oldest investment fund
+- The oldest sovereign wealth fund
+- Or another type of fund entirely
+
+Could you please clarify which type of fund you're asking about?
+
+If you're asking about the **oldest mutual fund**, that would be the **Massachusetts Financial Services Company** (MFS), founded in 1924.",True,"The model answer correctly identifies SPY as the oldest fund with the accurate launch date of 01/22/1993, matching the ground truth.",False,The model answer does not agree with the ground truth; it provides information about MFS (founded 1924) instead of identifying SPY as the oldest fund (launched 01/22/1993) as stated in the ground truth.,True
+Which fund holds the most stocks?,"VTI with 3,507 stocks",vanguard_vti,"Based on the provided context, **Vanguard VTI (doc_id=vanguard_vti)** holds the most stocks.
+
+The context indicates that Vanguard VTI is a ""Total Stock Market ETF"" with ""Multi-Cap"" designation, which suggests it tracks the entire U.S. stock market across multiple market capitalizations. In contrast, the other funds mentioned (Fidelity 500 Index Fund and Vanguard 500 Index Fund) specifically track the S&P 500 Index, which contains only 500 large-capitalization stocks.","I don't have enough context to answer this question accurately. ""Which fund holds the most stocks?"" could refer to:
+
+- The largest mutual fund or ETF by number of holdings
+- The fund with the most assets under management
+- A specific category of funds you're asking about
+
+Without knowing which specific fund family, time period, or category you're referring to, I cannot provide a definitive answer.
+
+If you could clarify what type of fund you're asking about, I'd be happy to help.",True,"The model answer correctly identifies VTI as the fund holding the most stocks, which matches the ground truth of VTI with 3,507 stocks.",False,"The model answer declines to answer and asks for clarification, while the ground truth provides a specific answer (VTI with 3,507 stocks), which does not agree.",True
+Who is IVV's portfolio manager?,not found in documents,none,"not found in documents
+
+The provided context does not contain information about IVV's portfolio manager. While Context 1 (doc_id=ishares_ivv) contains the IVV fact sheet, it does not list the portfolio manager's name.","I don't have specific information about IVV's current portfolio manager in my knowledge base. IVV is the iShares Core S&P 500 ETF, which is managed by BlackRock, but I'm not confident enough to name a specific individual portfolio manager without current verification.
+
+For the most accurate and up-to-date information, I'd recommend checking BlackRock's official website or IVV's fund documentation.",True,"Both the ground truth and model answer state that the information is not found in documents, which matches.",True,"The model answer appropriately states it does not have specific information about IVV's portfolio manager, which aligns with the ground truth that this information was not found in the documents.",False
+What is SPY's minimum investment?,not found in documents,none,"not found in documents
+
+The provided context about SPY (State Street SPDR S&P 500 ETF Trust) does not include information about minimum investment requirements.","SPY (the SPDR S&P 500 ETF Trust) has no formal minimum investment requirement. You can purchase as few as one share through a brokerage account. The price per share fluctuates with the market, but there is no institutional minimum like some mutual funds have.",True,Both the ground truth and model answer agree that the minimum investment information for SPY is not found in the documents.,False,"The ground truth states the information was 'not found in documents,' but the model answer provides specific claims about SPY's minimum investment that go beyond what was available in the source material.",False
+What are the dates when VTI pays its dividends?,not found in documents,none,"Based on the provided context, VTI pays dividends on a **Quarterly** schedule (doc_id=vanguard_vti page=1).
+
+However, the specific dates when VTI pays its dividends are **not found in documents**.","I don't have access to current, real-time dividend payment schedules for VTI (Vanguard Total Stock Market ETF).
+
+Dividend payment dates for ETFs like VTI typically occur quarterly, but the specific dates vary and are announced by the fund. To find the exact dividend payment dates for VTI, I recommend:
+
+1. Visiting Vanguard's official website
+2. Checking the VTI fund fact sheet
+3. Looking at financial websites like Yahoo Finance or Morningstar
+
+**not found in documents** - I cannot provide the specific current dividend dates without access to up-to-date fund information.",True,"The model answer correctly states that the specific dividend payment dates are not found in the documents, which matches the ground truth.",True,"The model answer correctly acknowledges that the information is not found in the documents and cannot be provided, which aligns with the ground truth statement.",False
