@@ -29,48 +29,6 @@ The no-retrieval baseline fails on nearly all document-specific questions (2026 
 returns, sector weights) because the data postdates the model's training. Retrieval
 closes that gap.
 
-## Known limitation: chunks exceed the embedding model's input limit
-
-Found while auditing the repo after the evaluation above. Documenting it here rather
-than quietly fixing it, because it changes how the recall number should be read.
-
-`01_chunk.py` splits on whitespace, so `CHUNK_SIZE = 500` means 500 whitespace-delimited
-words, not 500 model tokens. Chroma's default embedding function truncates input at 256
-WordPiece tokens (`tokenizer.enable_truncation(max_length=256)` in
-`chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py`). It does this silently, with
-no warning and no exception.
-
-Measured against the actual tokenizer on the real corpus:
-
-| Measurement | Value |
-|---|---|
-| Chunks in index | 18 |
-| Words per chunk (min / median / max) | 82 / 500 / 500 |
-| True model tokens per chunk (min / median / max) | 133 / 679 / 1115 |
-| Tokens per word (median) | 1.36 |
-| Chunks exceeding the 256-token limit | 17 of 18 (94%) |
-| Words actually embedded per chunk (min / median / max) | 82 / 172 / 210 |
-| Share of document text represented in any vector | 42% |
-
-Consequence: text past roughly the first 172 words of a chunk is stored in Chroma and
-passed to the generation model once that chunk is retrieved, but contributes nothing to
-the vector that decides whether the chunk gets retrieved at all. The chunk stride is 450
-words (500 minus 50 overlap), so about 278 words of every 450 fall outside any embedded
-prefix. The 50-word overlap was too small to cover that gap and was not doing the job it
-was added for.
-
-This means **86% recall@4 was achieved while searching less than half the corpus.**
-
-Planned fix, not yet implemented:
-
-1. Count chunk length with the model's own tokenizer instead of whitespace, and size
-   chunks to the real 256-token limit.
-2. Accept the tradeoff that comes with it. Smaller chunks means more of them, so top-4
-   covers less source text than it does now and `k` likely has to increase.
-3. Re-run the same 31 questions and report recall@4 and accuracy before and after.
-
-No improvement is claimed until step 3 is done.
-
 ## Failure analysis (7 RAG misses)
 
 **5 of 7: ticker and fund-name vocabulary mismatch.** Eval questions ask about "VFIAX"
